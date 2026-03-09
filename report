@@ -1,0 +1,486 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, 
+  PieChart, Pie, Cell 
+} from 'recharts';
+import { 
+  CheckCircle, Clock, AlertCircle, FileText, Activity, 
+  Database, Globe, Server, Smartphone, Users, ChevronRight, LayoutDashboard,
+  Edit3, Save, X, Plus, Trash2, Settings, Search, AppWindow, Calendar
+} from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // --- 1. State สำหรับงบประมาณ (แบบแปรผันตามกัน) ---
+  const [budgetConfig, setBudgetConfig] = useState({
+    totalReceived: 100000000,
+    paid: 45000000,
+    obligated: 30000000
+  });
+
+  const remainingBudget = useMemo(() => {
+    return budgetConfig.totalReceived - budgetConfig.paid - budgetConfig.obligated;
+  }, [budgetConfig]);
+
+  const budgetChartData = useMemo(() => [
+    { name: 'งบที่เบิกจ่ายแล้ว', value: budgetConfig.paid, color: '#10B981' },
+    { name: 'งบผูกพัน', value: budgetConfig.obligated, color: '#3B82F6' },
+    { name: 'งบคงเหลือ', value: remainingBudget > 0 ? remainingBudget : 0, color: '#E5E7EB' },
+  ], [budgetConfig, remainingBudget]);
+
+  // --- 2. State สำหรับตัวชี้วัด (KPI) ระดับ 1-5 ---
+  const [kpiData, setKpiData] = useState([
+    { id: 1, label: "ความเสถียรของระบบเครือข่าย (Uptime)", target: 5, current: 5, status: "success" },
+    { id: 2, label: "ร้อยละการเชื่อมต่อข้อมูล API กับหน่วยงานภายนอก", target: 5, current: 4, status: "warning" },
+    { id: 3, label: "ระดับความพึงพอใจการใช้ Help Desk", target: 5, current: 5, status: "success" },
+    { id: 4, label: "การพัฒนา Super App ตามแผน", target: 5, current: 3, status: "warning" },
+  ]);
+
+  const addKPI = () => {
+    const newId = kpiData.length > 0 ? Math.max(...kpiData.map(k => k.id)) + 1 : 1;
+    setKpiData([...kpiData, { id: newId, label: "ตัวชี้วัดใหม่", target: 5, current: 1, status: "warning" }]);
+  };
+
+  const deleteKPI = (id) => setKpiData(kpiData.filter(k => k.id !== id));
+  const updateKPI = (id, field, value) => setKpiData(kpiData.map(k => k.id === id ? { ...k, [field]: value } : k));
+
+  // --- 3. State สำหรับโครงการกลุ่มงานพัฒนาฯ (34 โครงการ) ---
+  const [devProjects, setDevProjects] = useState([
+    "ค่าเช่าสายสื่อสารอินเตอร์เน็ตสาย 1", "AI เพื่อสนับสนุนการปฏิบัติงานของบุคลากร", "แอปพลิเคชัน EMS laws",
+    "รถบัญชาการเหตุการณ์ทางด้านการแพทย์ฉุกเฉิน", "ระบบสารสนเทศประเมินความปลอดภัยสถานประกอบการ",
+    "พัฒนาระบบศูนย์ช่วยเหลือนักท่องเที่ยวเจ็บป่วยฉุกเฉิน", "พัฒนาระบบข้อมูลการแพทย์ฉุกเฉินสนับสนุนกีฬา",
+    "ระบบห้องประชุม", "บำรุงรักษาเว็บไซต์ สพฉ.+วิจัย", "ระบบโครงสร้างพื้นฐานคลาวด์",
+    "แพลตฟอร์ม Education Platform", "บำรุงรักษาระบบโทรศัพท์ UCEP Call center", "ค่าลิขสิทธิ์ SSL",
+    "บำรุงรักษาเครื่องแม่ข่ายและเครือข่าย", "ค่าบริการบริหารจัดการระบบเบอร์ 1669", "ระบบบริหารจัดการ ERP",
+    "บำรุงรักษาระบบศูนย์คอมพิวเตอร์ Data center", "ค่าเช่าสายสื่อสารอินเตอร์เน็ตสาย 2", "ค่าเช่าโปรแกรม MS Team/Zoom",
+    "ค่าเช่าโปรแกรมสนับสนุนการดำเนินงาน", "บำรุงรักษาตู้สาขาโทรศัพท์ภายใน", "แผนครุภัณฑ์คอมพิวเตอร์และอุปกรณ์ ICT",
+    "ค่าเช่า Adobe Creative Cloud / Acrobat", "เช่าใช้ระบบป้องกันไวรัสและ Server", "ความปลอดภัยระบบเครือข่าย (Firewall)",
+    "ต่อลิขสิทธิ์ IOS Enterprise", "ความปลอดภัยตามมาตรฐาน ISO 27001", "บำรุงรักษาระบบสารสนเทศ สพฉ.",
+    "ค่าธรรมเนียมวิทยุและบำรุงรักษารถสื่อสาร", "จ้างเหมาเจ้าหน้าที่เทคนิคระบบสื่อสาร", 
+    "จ้างเหมาบริการ National EMS Digital Platform", "จ้างผู้ดูแลระบบ IT Help desk", 
+    "พัฒนา AI สนับสนุนผู้ป่วยฉุกเฉิน", "ระบบ EMS Portal และ Dashboard"
+  ].map((name, index) => ({
+    id: index + 1,
+    name,
+    startDate: '', // วันที่เริ่มพัฒนา
+    procurement: { committee: false, announcement: false, contract: false }
+  })));
+
+  const calculateProgress = (project) => {
+    let progress = 0;
+    if (project.procurement.committee) progress += 15;
+    if (project.procurement.announcement) progress += 15;
+    if (project.procurement.contract) progress += 20;
+    if (project.startDate && project.startDate !== '') progress += 50;
+    return progress;
+  };
+
+  // --- 4. State สำหรับกลุ่มงานสนับสนุนฯ ---
+  const [supportSystems, setSupportSystems] = useState([
+    { id: 1, name: "ระบบการรับรององค์กรการศึกษาและฝึกอบรม", progress: 85 },
+    { id: 2, name: "ระบบการรับรองหน่วยปฏิบัติการ", progress: 60 },
+    { id: 3, name: "ระบบการรับรองยานพาหนะ", progress: 40 },
+    { id: 4, name: "ระบบการรับรองวิทยุสื่อสาร", progress: 20 },
+    { id: 5, name: "ระบบรับรองผู้ปฏิบัติการและออกประกาศนียบัตร", progress: 95 }
+  ]);
+
+  const [storeStatus, setStoreStatus] = useState({
+    appStore: "Reviewing",
+    playStore: "Published"
+  });
+
+  const [superAppFeatures, setSuperAppFeatures] = useState([
+    { id: 1, name: 'AED Finder', progress: 100, status: 'Ready' },
+    { id: 2, name: 'EMS Profile', progress: 100, status: 'Ready' },
+    { id: 3, name: 'CPR', progress: 45, status: 'Developing' },
+    { id: 4, name: 'อาสาฉุกเฉินชุมชน', progress: 30, status: 'Developing' },
+  ]);
+
+  const [apiIntegrations, setApiIntegrations] = useState([
+    { id: 1, target: "ทะเบียนราษฏร์ (สวทช.)", status: "กำลังดำเนินการ", health: "Yellow" },
+    { id: 2, target: "เอราวัณ", status: "เชื่อมต่อเรียบร้อย", health: "Green" },
+    { id: 3, target: "ข้อมูล AED (สภาการชาด และ บริษัทที่ขาย AED)", status: "รอเอกสารความร่วมมือ", health: "Red" }
+  ]);
+
+  const filteredProjects = devProjects.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col md:flex-row">
+      {/* Sidebar Navigation */}
+      <aside className="w-full md:w-64 bg-slate-900 text-white p-6 sticky top-0 h-auto md:h-screen z-20 shadow-2xl">
+        <div className="flex items-center gap-3 mb-10">
+          <div className="p-2.5 bg-blue-600 rounded-xl shadow-lg shadow-blue-500/30">
+            <Activity size={24} />
+          </div>
+          <div>
+            <h1 className="text-xl font-black uppercase tracking-tight leading-none">สพฉ.</h1>
+            <p className="text-[10px] font-bold text-slate-400 tracking-widest uppercase mt-1">สำนักดิจิทัล</p>
+          </div>
+        </div>
+        <nav className="space-y-2">
+          <NavItem active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} icon={<LayoutDashboard size={20}/>} label="ภาพรวมผู้บริหาร" />
+          <NavItem active={activeTab === 'dev'} onClick={() => setActiveTab('dev')} icon={<Server size={20}/>} label="กลุ่มงานพัฒนาฯ" />
+          <NavItem active={activeTab === 'support'} onClick={() => setActiveTab('support')} icon={<Users size={20}/>} label="กลุ่มงานสนับสนุนฯ" />
+          <NavItem active={activeTab === 'manage'} onClick={() => setActiveTab('manage')} icon={<Settings size={20}/>} label="ตั้งค่าระบบ" />
+        </nav>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 p-4 md:p-10 overflow-y-auto">
+        
+        {/* TAB: OVERVIEW (ภาพรวม) */}
+        {activeTab === 'overview' && (
+          <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
+            <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h2 className="text-3xl font-black text-slate-800 tracking-tight">Digital Bureau Dashboard</h2>
+                <p className="text-slate-500 font-medium">สรุปสถานะโครงการและงบประมาณ ปี 2569</p>
+              </div>
+            </header>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <SummaryCard title="งบที่ได้รับ" value={`${(budgetConfig.totalReceived / 1000000).toFixed(1)}M`} subtitle="ปีงบประมาณ 2569" color="slate" />
+              <SummaryCard title="เบิกจ่ายแล้ว" value={`${(budgetConfig.paid / 1000000).toFixed(1)}M`} subtitle="ความคืบหน้าการใช้เงิน" color="emerald" />
+              <SummaryCard title="งบผูกพัน" value={`${(budgetConfig.obligated / 1000000).toFixed(1)}M`} subtitle="รอการเบิกจ่าย" color="blue" />
+              <SummaryCard title="งบคงเหลือ" value={`${(remainingBudget / 1000000).toFixed(1)}M`} subtitle="ยอดเงินคงเหลือสุทธิ" color={remainingBudget < 0 ? "rose" : "indigo"} />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/60">
+                <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-blue-600"><Activity size={20}/> การจัดสรรงบประมาณ</h3>
+                <div className="h-[300px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={budgetChartData} innerRadius={80} outerRadius={110} paddingAngle={8} dataKey="value">
+                        {budgetChartData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                      </Pie>
+                      <Tooltip formatter={(value) => `${value.toLocaleString()} บาท`} />
+                      <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/60">
+                <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-emerald-600"><CheckCircle size={20}/> ตัวชี้วัดสำคัญ (ระดับ 1-5)</h3>
+                <div className="space-y-6">
+                  {kpiData.map(kpi => <KPIItem key={kpi.id} label={kpi.label} target={kpi.target} current={kpi.current} status={kpi.status} />)}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: DEV PROJECTS (กลุ่มงานพัฒนาฯ) */}
+        {activeTab === 'dev' && (
+          <div className="max-w-7xl mx-auto space-y-6 animate-in slide-in-from-bottom-6 duration-700">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-3xl font-black text-slate-800 tracking-tight">กลุ่มงานพัฒนาฯ</h2>
+                <p className="text-slate-400 text-xs font-bold uppercase mt-1 tracking-wider">เกณฑ์ความคืบหน้า: กก. (15%), ประกาศ (15%), สัญญา (20%), เริ่มพัฒนา (50%)</p>
+              </div>
+              <div className="relative w-72">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <input type="text" placeholder="ค้นหาโครงการ..." className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-2xl outline-none text-sm shadow-sm focus:ring-2 focus:ring-blue-100 transition-all" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              </div>
+            </div>
+            <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50 border-b border-slate-100 text-slate-400 text-[10px] font-black uppercase tracking-widest">
+                  <tr>
+                    <th className="px-8 py-5">ชื่อโครงการ</th>
+                    <th className="px-6 py-5">ความคืบหน้า</th>
+                    <th className="px-6 py-5 text-center">กก. (15%)</th>
+                    <th className="px-6 py-5 text-center">ประกาศ (15%)</th>
+                    <th className="px-6 py-5 text-center">สัญญา (20%)</th>
+                    <th className="px-8 py-5">กำหนดการเริ่มพัฒนา (50%)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50 text-sm">
+                  {filteredProjects.map((p) => {
+                    const prog = calculateProgress(p);
+                    return (
+                      <tr key={p.id} className="hover:bg-blue-50/20 transition-colors">
+                        <td className="px-8 py-5 font-bold text-slate-700 leading-tight">{p.name}</td>
+                        <td className="px-6 py-5">
+                          <div className="flex items-center gap-3">
+                            <div className="flex-1 bg-slate-100 h-2 rounded-full overflow-hidden shadow-inner">
+                              <div className={`h-full transition-all duration-700 ${prog === 100 ? 'bg-emerald-500' : 'bg-blue-600'}`} style={{ width: `${prog}%` }}></div>
+                            </div>
+                            <span className="text-[10px] font-black w-8 text-right">{prog}%</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-5 text-center">
+                          <button onClick={() => setDevProjects(devProjects.map(proj => proj.id === p.id ? {...proj, procurement: {...proj.procurement, committee: !proj.procurement.committee}} : proj))}>
+                            <CheckCircle size={20} className={p.procurement.committee ? "text-emerald-500 mx-auto" : "text-slate-200 mx-auto"} />
+                          </button>
+                        </td>
+                        <td className="px-6 py-5 text-center">
+                          <button onClick={() => setDevProjects(devProjects.map(proj => proj.id === p.id ? {...proj, procurement: {...proj.procurement, announcement: !proj.procurement.announcement}} : proj))}>
+                            <CheckCircle size={20} className={p.procurement.announcement ? "text-emerald-500 mx-auto" : "text-slate-200 mx-auto"} />
+                          </button>
+                        </td>
+                        <td className="px-6 py-5 text-center">
+                          <button onClick={() => setDevProjects(devProjects.map(proj => proj.id === p.id ? {...proj, procurement: {...proj.procurement, contract: !proj.procurement.contract}} : proj))}>
+                            <CheckCircle size={20} className={p.procurement.contract ? "text-emerald-500 mx-auto" : "text-slate-200 mx-auto"} />
+                          </button>
+                        </td>
+                        <td className="px-8 py-5 min-w-[200px]">
+                          <div className="relative group">
+                            <input 
+                              type="date" 
+                              value={p.startDate} 
+                              onChange={(e) => setDevProjects(devProjects.map(proj => proj.id === p.id ? {...proj, startDate: e.target.value} : proj))} 
+                              className={`w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold focus:ring-2 focus:ring-blue-100 outline-none transition-all ${p.startDate ? 'text-blue-600' : 'text-slate-300'}`}
+                            />
+                            {!p.startDate && (
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 pointer-events-none group-focus-within:hidden">วันที่เริ่มพัฒนา</span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: SUPPORT PROJECTS (กลุ่มงานสนับสนุนฯ) */}
+        {activeTab === 'support' && (
+          <div className="max-w-6xl mx-auto space-y-8 animate-in slide-in-from-bottom-6 duration-700">
+            <h2 className="text-3xl font-black text-slate-800 tracking-tight">กลุ่มงานสนับสนุนฯ</h2>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Super App Section */}
+              <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-200/60 space-y-6">
+                <h3 className="text-lg font-bold flex items-center gap-2 text-indigo-600"><AppWindow size={20}/> Super App ฉุกเฉินพลัส</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-5 bg-slate-50 rounded-3xl border border-slate-100 shadow-inner">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">App Store (iOS)</label>
+                    <select 
+                      value={storeStatus.appStore} 
+                      onChange={(e) => setStoreStatus({...storeStatus, appStore: e.target.value})}
+                      className="w-full bg-white border-none rounded-xl text-sm font-bold p-2 text-indigo-600 shadow-sm"
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="Reviewing">Under Review</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Published">Published</option>
+                    </select>
+                  </div>
+                  <div className="p-5 bg-slate-50 rounded-3xl border border-slate-100 shadow-inner">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Play Store (Android)</label>
+                    <select 
+                      value={storeStatus.playStore} 
+                      onChange={(e) => setStoreStatus({...storeStatus, playStore: e.target.value})}
+                      className="w-full bg-white border-none rounded-xl text-sm font-bold p-2 text-emerald-600 shadow-sm"
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="Reviewing">Under Review</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Published">Published</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100">
+                  <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">บริการภายใน Super App</h4>
+                  <div className="space-y-4">
+                    {superAppFeatures.map((f) => (
+                      <div key={f.id} className="p-4 bg-slate-50/50 rounded-2xl border border-slate-100 transition-all hover:bg-white hover:shadow-sm group">
+                        <div className="flex justify-between items-center mb-3">
+                          <input 
+                            value={f.name} 
+                            onChange={(e) => setSuperAppFeatures(superAppFeatures.map(item => item.id === f.id ? {...item, name: e.target.value} : item))}
+                            className="bg-transparent text-sm font-bold text-slate-700 border-none p-0 focus:ring-0 w-1/2"
+                          />
+                          <div className="flex items-center gap-2">
+                            <input 
+                              type="number" value={f.progress} 
+                              onChange={(e) => setSuperAppFeatures(superAppFeatures.map(item => item.id === f.id ? {...item, progress: Math.min(100, e.target.value)} : item))}
+                              className="w-8 text-right bg-transparent border-none p-0 focus:ring-0 text-xs font-black text-blue-600"
+                            />
+                            <span className="text-[10px] font-bold text-slate-300">%</span>
+                            <select 
+                              value={f.status} 
+                              onChange={(e) => setSuperAppFeatures(superAppFeatures.map(item => item.id === f.id ? {...item, status: e.target.value} : item))}
+                              className="ml-2 bg-white text-[10px] font-black uppercase border-none rounded-lg p-1 px-2 shadow-sm"
+                            >
+                              <option value="Planning">Planning</option>
+                              <option value="Developing">Developing</option>
+                              <option value="Testing">Testing</option>
+                              <option value="Ready">Ready</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                          <div className={`h-full transition-all duration-700 ${f.progress == 100 ? 'bg-emerald-500' : 'bg-indigo-500'}`} style={{ width: `${f.progress}%` }}></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* API Connectivity Section (EDITABLE) */}
+              <div className="space-y-8">
+                <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-200/60 transition-all hover:shadow-md">
+                  <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-emerald-600"><Database size={20}/> API Connectivity (แก้ไขสถานะได้)</h3>
+                  <div className="space-y-3">
+                    {apiIntegrations.map((api) => (
+                      <div key={api.id} className="p-4 border border-slate-100 rounded-2xl hover:border-emerald-200 transition-all group bg-slate-50/30">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="flex-1 mr-4">
+                            <input 
+                              value={api.target} 
+                              onChange={(e) => setApiIntegrations(apiIntegrations.map(a => a.id === api.id ? {...a, target: e.target.value} : a))} 
+                              className="text-sm font-bold text-slate-700 border-none p-0 bg-transparent w-full focus:ring-0" 
+                              placeholder="หน่วยงานที่เชื่อมต่อ..."
+                            />
+                            <input 
+                              value={api.status} 
+                              onChange={(e) => setApiIntegrations(apiIntegrations.map(a => a.id === api.id ? {...a, status: e.target.value} : a))}
+                              className="text-[10px] text-slate-400 border-none p-0 bg-transparent w-full focus:ring-0 font-bold uppercase tracking-wider mt-1"
+                              placeholder="รายละเอียดสถานะ..."
+                            />
+                          </div>
+                          <select 
+                            value={api.health} 
+                            onChange={(e) => setApiIntegrations(apiIntegrations.map(a => a.id === api.id ? {...a, health: e.target.value} : a))}
+                            className={`text-[9px] font-black uppercase px-2 py-1 rounded-lg border-none focus:ring-0 cursor-pointer transition-colors shadow-sm
+                              ${api.health === 'Green' ? 'bg-emerald-100 text-emerald-600' : (api.health === 'Yellow' ? 'bg-amber-100 text-amber-600' : 'bg-rose-100 text-rose-600')}
+                            `}
+                          >
+                            <option value="Green">ONLINE</option>
+                            <option value="Yellow">PENDING</option>
+                            <option value="Red">OFFLINE</option>
+                          </select>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Registration Systems Section */}
+                <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-200/60 transition-all hover:shadow-md">
+                  <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-blue-600"><Smartphone size={20}/> ระบบรับรอง (5 ระบบ)</h3>
+                  <div className="space-y-4">
+                    {supportSystems.map((s) => (
+                      <div key={s.id} className="group">
+                        <div className="flex justify-between text-xs mb-2 font-bold text-slate-600 group-hover:text-blue-600 transition-colors">
+                          <span className="pr-4 leading-tight">{s.name}</span>
+                          <input type="number" value={s.progress} onChange={(e) => setSupportSystems(supportSystems.map(sys => sys.id === s.id ? {...sys, progress: e.target.value} : sys))} className="w-8 text-right bg-transparent border-none p-0 focus:ring-0 text-blue-600" />
+                        </div>
+                        <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden shadow-inner">
+                          <div className="bg-blue-500 h-full transition-all duration-700" style={{ width: `${s.progress}%` }}></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: SYSTEM SETTINGS (ตั้งค่าระบบ) */}
+        {activeTab === 'manage' && (
+          <div className="max-w-4xl mx-auto space-y-10 animate-in zoom-in-95 duration-500 text-center">
+            <header className="border-b border-slate-200 pb-6">
+              <h2 className="text-4xl font-black text-slate-900 tracking-tighter">System Settings</h2>
+              <p className="text-slate-400 font-bold uppercase tracking-[0.3em] text-[10px] mt-2">ศูนย์จัดการงบประมาณและตัวชี้วัด</p>
+            </header>
+            
+            <section className="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-200 text-left">
+              <h3 className="text-xl font-bold mb-8 flex items-center gap-3"><FileText className="text-emerald-500" size={24}/> ตั้งค่างบประมาณปี 2569</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">งบประมาณที่ได้รับปี 2569</label>
+                  <input type="number" value={budgetConfig.totalReceived} onChange={(e) => setBudgetConfig({...budgetConfig, totalReceived: Number(e.target.value)})} className="w-full bg-slate-50 p-4 rounded-2xl border-none text-xl font-black text-slate-800 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">งบที่เบิกจ่ายแล้ว</label>
+                  <input type="number" value={budgetConfig.paid} onChange={(e) => setBudgetConfig({...budgetConfig, paid: Number(e.target.value)})} className="w-full bg-slate-50 p-4 rounded-2xl border-none text-xl font-black text-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">งบผูกพัน</label>
+                  <input type="number" value={budgetConfig.obligated} onChange={(e) => setBudgetConfig({...budgetConfig, obligated: Number(e.target.value)})} className="w-full bg-slate-50 p-4 rounded-2xl border-none text-xl font-black text-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+                </div>
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">งบคงเหลือ (คำนวณอัตโนมัติ)</label>
+                  <div className="w-full bg-emerald-50 p-4 rounded-2xl text-xl font-black text-emerald-700 shadow-inner">{remainingBudget.toLocaleString()} <span className="text-xs">บาท</span></div>
+                </div>
+              </div>
+            </section>
+            
+            <section className="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-200 text-left">
+              <div className="flex justify-between items-center mb-8">
+                <h3 className="text-xl font-bold flex items-center gap-3"><CheckCircle className="text-blue-500" size={24}/> KPI สำนัก (ระดับ 1-5)</h3>
+                <button onClick={addKPI} className="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all flex items-center gap-2"><Plus size={16}/> เพิ่มตัวชี้วัด</button>
+              </div>
+              <div className="space-y-3">
+                {kpiData.map(kpi => (
+                  <div key={kpi.id} className="grid grid-cols-12 gap-4 items-center bg-slate-50 p-4 rounded-[1.5rem] border border-slate-100 group transition-all hover:bg-white hover:shadow-md">
+                    <input value={kpi.label} onChange={(e) => updateKPI(kpi.id, 'label', e.target.value)} className="col-span-6 bg-transparent border-none text-sm font-bold text-slate-700 focus:ring-0" />
+                    <div className="col-span-4 flex items-center gap-2">
+                       <label className="text-[9px] font-black text-slate-400 uppercase">ระดับ</label>
+                       <select value={kpi.current} onChange={(e) => updateKPI(kpi.id, 'current', Number(e.target.value))} className="w-full bg-white border-none rounded-xl text-xs font-black p-2 shadow-sm text-blue-600 focus:ring-0 cursor-pointer">
+                        {[1,2,3,4,5].map(v => <option key={v} value={v}>{v}</option>)}
+                      </select>
+                    </div>
+                    <button onClick={() => deleteKPI(kpi.id)} className="col-span-2 text-rose-300 hover:text-rose-500 transition-colors mx-auto"><Trash2 size={18}/></button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+// --- Small UI Components ---
+const NavItem = ({ active, onClick, icon, label }) => (
+  <button onClick={onClick} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group ${active ? 'bg-blue-600 text-white shadow-xl translate-x-1' : 'text-slate-500 hover:bg-slate-800 hover:text-white'}`}>
+    <div className={`transition-transform duration-300 ${active ? 'scale-110' : 'group-hover:scale-110'}`}>{icon}</div>
+    <span className={`text-sm font-black ${active ? 'opacity-100' : 'opacity-80'}`}>{label}</span>
+  </button>
+);
+
+const SummaryCard = ({ title, value, subtitle, color }) => {
+  const themes = {
+    slate: 'bg-white text-slate-800 border-slate-200',
+    emerald: 'bg-emerald-600 text-white border-emerald-500 shadow-emerald-200/50 shadow-xl',
+    blue: 'bg-blue-600 text-white border-blue-500',
+    indigo: 'bg-indigo-600 text-white border-indigo-500',
+    rose: 'bg-rose-600 text-white border-rose-500'
+  };
+  return (
+    <div className={`p-6 rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${themes[color]}`}>
+      <p className="text-[10px] font-black uppercase opacity-60 tracking-widest leading-none mb-1">{title}</p>
+      <p className="text-2xl font-black my-1 leading-none">{value}</p>
+      <p className="text-[9px] opacity-60 font-bold uppercase tracking-tighter truncate">{subtitle}</p>
+    </div>
+  );
+};
+
+const KPIItem = ({ label, target, current }) => (
+  <div className="space-y-2 group">
+    <div className="flex justify-between items-center">
+      <span className="text-[13px] font-bold text-slate-700 leading-tight group-hover:text-blue-600 transition-colors">{label}</span>
+      <span className="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg whitespace-nowrap">LEVEL {current}/{target}</span>
+    </div>
+    <div className="flex gap-1.5 h-2">
+      {[1, 2, 3, 4, 5].map((level) => (
+        <div key={level} className={`h-full flex-1 rounded-full transition-all duration-500 shadow-inner ${level <= current ? (current >= target ? 'bg-emerald-500' : 'bg-blue-500') : 'bg-slate-100'}`}></div>
+      ))}
+    </div>
+  </div>
+);
+
+export default App;
